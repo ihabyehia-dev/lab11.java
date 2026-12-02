@@ -2,106 +2,102 @@ package lab9;
 
 public class PriorityQueue extends LinkedList {
 
-	PriorityQueue() {
-		super();
-	}
+    void enqueue(int value) {
+        if (isEmpty() || value >= rear.data) {
+            super.addLast(value);
+            return;
+        }
+        Node node = new Node(value);
+        if (value < front.data) {
+            node.next = front;
+            front = node;
+            return;
+        }
+        Node previous = front;
+        while (previous.next.data <= value) {
+            previous = previous.next;
+        }
+        node.next = previous.next;
+        previous.next = node;
+    }
 
-	void enqueue(int x) {
-		Node n = new Node(x);
-		Node current = front;
+    @Override
+    public void addLast(int value) {
+        enqueue(value);
+    }
 
-		if (isEmpty()) {
-			front = n;
-			rear = n;
-		}
+    public int dequeue() {
+        return removeFirst();
+    }
 
-		else if (x < front.data) {
-			n.next = front;
-			front = n;
-		}
+    public int peek() {
+        return isEmpty() ? -1 : front.data;
+    }
 
-		while (current.next != null && x < current.next.data) {
-			current = current.next;
-		}
-		if (current.next == null) {
-			rear = n;
-		} else {
-			n.next = current;
-		}
-	}
+    @Override
+    public void display() {
+        System.out.print("The elements of the queue: ");
+        super.display();
+    }
 
-	public int dequeue() {
-		return removeFirst();
-	}
+    public boolean removeElement(int value) {
+        if (isEmpty()) return false;
+        if (front.data == value) {
+            removeFirst();
+            return true;
+        }
+        Node previous = front;
+        while (previous.next != null && previous.next.data < value) {
+            previous = previous.next;
+        }
+        if (previous.next == null || previous.next.data != value) return false;
+        if (previous.next == rear) rear = previous;
+        previous.next = previous.next.next;
+        return true;
+    }
 
-	public int peek() {
-		return front.data;
-	}
+    public int maxElement() {
+        return isEmpty() ? -1 : rear.data;
+    }
 
-	public void display() {
-		Node current = front;
+    public int removeLowestPriority() {
+        if (isEmpty()) return -1;
+        if (front == rear) return removeFirst();
+        Node previous = front;
+        while (previous.next != rear) previous = previous.next;
+        int value = rear.data;
+        previous.next = null;
+        rear = previous;
+        return value;
+    }
 
-		System.out.print("The elements of the queue: ");
-		while (current != null) {
-			System.out.print(current.data + " ");
-			current = current.next;
-		}
-	}
+    void merge(PriorityQueue other) {
+        if (other.isEmpty()) return;
+        LinkedList merged = new LinkedList();
+        Node left = front;
+        Node right = other.front;
+        while (left != null && right != null) {
+            if (left.data <= right.data) {
+                merged.addLast(left.data);
+                left = left.next;
+            } else {
+                merged.addLast(right.data);
+                right = right.next;
+            }
+        }
+        for (Node rest = left != null ? left : right; rest != null; rest = rest.next) {
+            merged.addLast(rest.data);
+        }
+        front = merged.front;
+        rear = merged.rear;
+    }
 
-	public boolean removeElement(int x) {
-		boolean ok = false;
-		Node current = front;
-		while (current != null) {
-			if (current.data == x) {
-				return ok = true;
-			}
-		}
-
-		while (current.next != null && current.next.data != x) {
-			current = current.next;
-		}
-
-		current.next = current.next.next;
-
-		return ok;
-	}
-
-	public int maxElement() {
-		return rear.data;
-	}
-
-	public int removeLowestPriority() {
-		int x = rear.data;
-		Node current = front;
-		while (current != rear) {
-			current = current.next;
-		}
-		current.next = null;
-		return x;
-	}
-
-	void merge(PriorityQueue other) {
-
-		Node currentother = other.front;
-		while (currentother != null) {
-			enqueue(currentother.data);
-			currentother = currentother.next;
-		}
-	}
-
-	void removeDuplicates() {
-		Node current1 = front;
-		Node current2 = front.next;
-
-		while (current1 != null) {
-
-			while (current2 != null && current2.next.data != current1.data) {
-				current2 = current2.next;
-			}
-			current2.next = current2.next.next;
-			current1 = current1.next;
-		}
-	}
-	
-
+    void removeDuplicates() {
+        for (Node node = front; node != null; node = node.next) {
+            while (node.next != null && node.next.data == node.data) {
+                node.next = node.next.next;
+            }
+            if (node.next == null) rear = node;
+        }
+    }
 }
